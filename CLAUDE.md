@@ -7,6 +7,7 @@ Code map and contributor rules: `AGENTS.md`. Full docs: `README.md`.
 
 ```bash
 cargo build --release                      # binary: ./target/release/pxd
+sh install.sh                              # or: prebuilt pxd from the latest release into ~/.local/bin
 cargo test --release && cargo clippy --release --all-targets -- -D warnings && cargo fmt --check   # gate
 ```
 

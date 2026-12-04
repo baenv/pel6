@@ -11,10 +11,20 @@ a scriptable canvas, a shared event log, lint rules for craft, and a live viewer
  └──────────────┘             └────────────────┘          └───────────────────────────┘
 ```
 
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/baenv/pel6/main/install.sh | sh
+```
+
+Puts a prebuilt `pxd` in `~/.local/bin` (Linux and macOS, x86_64 and arm64; the Linux binary is static). It checks
+the download against the release's `SHA256SUMS`. `PXD_VERSION=v0.1.0` picks a release, `PXD_INSTALL_DIR=DIR` picks
+the directory. On Windows, or to build it yourself: `cargo build --release`.
+
 ## Quick start
 
 ```bash
-cargo build --release
+cargo build --release                                # or install pxd as above and drop ./target/release/
 P=/tmp/hero
 ./target/release/pxd serve $P &                      # viewer at http://127.0.0.1:7878/
 ./target/release/pxd send 127.0.0.1:7878 --agent alice -e "
@@ -121,6 +131,11 @@ One process writes a project at a time (a `.lock` file in the directory): while 
 ```bash
 cargo test --release && cargo clippy --release --all-targets -- -D warnings && cargo fmt --check
 ```
+
+## Release
+
+Set `version` in `Cargo.toml`, then push a matching tag: `git tag v0.1.0 && git push origin v0.1.0`.
+`.github/workflows/release.yml` builds the four targets and publishes the release that `install.sh` downloads.
 
 ## License
 
