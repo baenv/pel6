@@ -1,0 +1,24 @@
+[package]
+name = "pixel-draw"
+version = "0.1.0"
+edition = "2021"
+description = "Headless pixel art engine for AI agents: scriptable canvas, event log, lint, live multi-agent viewer"
+license = "MIT"
+
+[lib]
+name = "pixel_draw"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pxd"
+path = "src/main.rs"
+
+[dependencies]
+png = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

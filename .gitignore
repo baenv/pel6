@@ -1,0 +1,4 @@
+/target
+*.pxd/
+canvas128/
+rock128/

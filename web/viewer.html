@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>pixel-draw</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#14161c;color:#d8dbe2;display:flex;height:100vh}
+#left{width:400px;border-right:1px solid #2a2e38;display:flex;flex-direction:column}
+#right{flex:1;display:flex;flex-direction:column;min-width:0}
+h1{font-size:14px;margin:0;padding:10px 12px;border-bottom:1px solid #2a2e38}
+#chips{padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #2a2e38}
+.chip{padding:2px 8px;border-radius:10px;border:1px solid;cursor:pointer;opacity:.45;user-select:none}.chip.on{opacity:1}
+#log{flex:1;overflow:auto;padding:4px 0}
+.row{padding:3px 12px;cursor:pointer;border-left:3px solid;white-space:pre-wrap;word-break:break-all}
+.row:hover{background:#1c2029}.row.sel{background:#232838}.row.bad{color:#ff8a8a}
+.row .a{font-weight:bold}.row .m{color:#7d8496}
+#bar{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid #2a2e38;flex-wrap:wrap}
+#bar input[type=range]{width:160px}#scrub{flex:1;min-width:140px}
+button,select{background:#232838;color:#d8dbe2;border:1px solid #343a4a;border-radius:4px;padding:3px 10px;font:inherit;cursor:pointer}
+button.live{border-color:#3ddc84;color:#3ddc84}
+#stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px}
+#wrap{position:relative;line-height:0;box-shadow:0 0 0 1px #343a4a}
+#wrap canvas{image-rendering:pixelated}#fx{position:absolute;left:0;top:0;pointer-events:none}
+#info{padding:6px 12px;border-top:1px solid #2a2e38;color:#7d8496;display:flex;gap:16px;flex-wrap:wrap}
+</style></head><body>
+<div id="left"><h1>pixel-draw · who did what</h1><div id="chips"></div><div id="log"></div></div>
+<div id="right">
+ <div id="bar">
+  <label>frame <select id="frame"></select></label>
+  <label>zoom <input id="zoom" type="range" min="2" max="40" value="14"></label>
+  <label><input id="grid" type="checkbox" checked> grid</label>
+  <label>speed <select id="speed"><option value="0">instant</option><option value="30">fast</option><option value="80" selected>normal</option><option value="200">slow</option></select></label>
+  <input id="scrub" type="range" min="0" max="0" value="0"><button id="live" class="live">LIVE</button>
+ </div>
+ <div id="stage"><div id="wrap"><canvas id="cv"></canvas><canvas id="fx"></canvas></div></div>
+ <div id="info"><span id="dim"></span><span id="pos">scrub: live</span><span id="layers"></span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TAIL=500;
+let events=[],state=null,live=true,viewSeq=0,zoom=14,frame=0,grid=true,filter=new Set(),flashes=[],box=null,pending=false,lastSeq=0,total=0,firstSeq=1;
+const known=new Set();
+const hue=a=>{let h=0;for(const c of a)h=(h*31+c.charCodeAt(0))%360;return h};
+const col=a=>`hsl(${hue(a)} 70% 60%)`;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(p){return (await fetch(p)).json()}
+// Full state: only on first load, structural commands, scrubbing and frame changes.
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(async()=>{pending=false;await load()})}
+async function load(){
+  // Live view shows the canvas as of the last played event, not the server's newest one.
+  const q=new URLSearchParams({frame});q.set('upto',live?lastSeq:viewSeq);
+  state=await api('/api/state?'+q);draw();meta();
+  // A newer event may have arrived while this request was in flight.
+  if(live&&state.seq<lastSeq)schedule();
+}
+function meta(){
+  $('dim').textContent=`${state.w}x${state.h} · ${state.palette.length-1} colors · ${state.frames} frame(s) · ${total} events`;
+  $('layers').textContent='layers: '+state.layers.map(l=>l.name+(l.owner?` (${l.owner})`:' (shared)')+(l.visible?'':' hidden')).join(', ');
+  const sel=$('frame');if(sel.options.length!==state.frames){sel.innerHTML='';for(let i=0;i<state.frames;i++)sel.add(new Option(i,i));sel.value=frame}
+  syncChips();
+}
+function cell(c,x,y){
+  const z=zoom;c.fillStyle=(x+y)%2?'#2a2e38':'#242832';c.fillRect(x*z,y*z,z,z);
+  const i=state.pixels[y*state.w+x];if(i){c.fillStyle=state.palette[i];c.fillRect(x*z,y*z,z,z)}
+  if(grid&&z>=6){c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x*z,y*z,z,1);c.fillRect(x*z,y*z,1,z)}
+}
+function draw(){
+  const cv=$('cv'),fx=$('fx');cv.width=fx.width=state.w*zoom;cv.height=fx.height=state.h*zoom;
+  const c=cv.getContext('2d');
+  for(let y=0;y<state.h;y++)for(let x=0;x<state.w;x++)cell(c,x,y);
+  if(grid&&zoom>=6){c.fillStyle='rgba(0,0,0,.25)';c.fillRect(state.w*zoom-1,0,1,state.h*zoom);c.fillRect(0,state.h*zoom-1,state.w*zoom,1)}
+}
+// A patch holds [x,y,flattened index] for exactly the pixels one command changed.
+function applyPatch(e){
+  if(!live||!state||!e.patch)return false;
+  if(e.frame===frame){const c=$('cv').getContext('2d');for(const [x,y,v] of e.patch){state.pixels[y*state.w+x]=v;cell(c,x,y)}}
+  state.seq=e.seq;return true;
+}
+function overlay(){
+  const fx=$('fx'),c=fx.getContext('2d'),now=performance.now();c.clearRect(0,0,fx.width,fx.height);
+  flashes=flashes.filter(f=>now-f.t<900);
+  for(const f of flashes){const k=1-(now-f.t)/900;c.fillStyle=f.color;c.globalAlpha=k*.8;
+    for(const [x,y] of f.px)c.fillRect(x*zoom,y*zoom,zoom,zoom)}
+  c.globalAlpha=1;
+  if(box){c.strokeStyle=box.color;c.lineWidth=2;c.strokeRect(box.b[0]*zoom,box.b[1]*zoom,(box.b[2]-box.b[0]+1)*zoom,(box.b[3]-box.b[1]+1)*zoom)}
+  requestAnimationFrame(overlay);
+}
+function rowFor(e){
+  const d=document.createElement('div');d.className='row'+(e.ok?'':' bad');d.dataset.seq=e.seq;d.dataset.agent=e.agent;
+  d.style.borderColor=col(e.agent);
+  d.innerHTML=`<span class="m">#${e.seq}</span> <span class="a" style="color:${col(e.agent)}">${esc(e.agent)}</span> ${esc(e.cmd)}`+
+    (e.ok?(e.count?` <span class="m">${e.count}px · ${esc(e.layer)}</span>`:''):`\n<span>${esc(e.error||'failed')}</span>`);
+  d.onclick=()=>pick(e);return d;
+}
+function olderButton(){
+  let b=$('older');
+  if(firstSeq<=1){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='older';b.style.cssText='margin:6px 12px';b.onclick=loadOlder}
+  b.textContent=`load ${Math.min(TAIL,firstSeq-1)} older of ${firstSeq-1}`;$('log').prepend(b);
+}
+async function loadOlder(){
+  const r=await api(`/api/events?before=${firstSeq}&limit=${TAIL}`);const log=$('log'),h0=log.scrollHeight;
+  const b=$('older');let ref=b?b.nextSibling:log.firstChild;
+  for(const e of r.events){events.unshift(e);log.insertBefore(rowFor(e),ref)}
+  // insertBefore keeps order only if we insert in ascending order before the same ref
+  if(r.events.length)firstSeq=r.events[0].seq;
+  const rows=[...log.querySelectorAll('.row')].sort((a,b)=>a.dataset.seq-b.dataset.seq);rows.forEach(x=>log.appendChild(x));
+  olderButton();applyFilter();log.scrollTop+=log.scrollHeight-h0;
+}
+function addEvent(e,append=true){
+  if(events.some(x=>x.seq===e.seq))return;events.push(e);lastSeq=Math.max(lastSeq,e.seq);
+  const log=$('log'),atEnd=log.scrollTop+log.clientHeight>=log.scrollHeight-30;
+  log.appendChild(rowFor(e));applyFilter();$('scrub').max=lastSeq;
+  if(live){$('scrub').value=e.seq;if(atEnd)log.scrollTop=log.scrollHeight}
+}
+function syncChips(){
+  const agents=state?state.agents:[];const box=$('chips');
+  if(box.children.length===agents.length)return;box.innerHTML='';
+  for(const a of agents){known.add(a);const s=document.createElement('span');s.className='chip'+(filter.has(a)?'':' on');s.textContent=a;s.style.color=s.style.borderColor=col(a);
+    s.onclick=()=>{filter.has(a)?filter.delete(a):filter.add(a);s.classList.toggle('on',!filter.has(a));applyFilter()};box.appendChild(s)}
+}
+function applyFilter(){for(const r of $('log').querySelectorAll('.row'))r.style.display=filter.has(r.dataset.agent)?'none':''}
+function pick(e){
+  live=false;viewSeq=e.seq;$('scrub').value=e.seq;$('live').classList.remove('live');
+  for(const r of $('log').querySelectorAll('.row'))r.classList.toggle('sel',r.dataset.seq==e.seq);
+  box=e.bbox?{b:e.bbox,color:col(e.agent)}:null;$('pos').textContent=`scrub: #${e.seq}`;load();
+}
+function goLive(){live=true;box=null;$('live').classList.add('live');$('pos').textContent='scrub: live';
+  for(const r of $('log').querySelectorAll('.row'))r.classList.remove('sel');$('scrub').value=lastSeq;load()}
+$('live').onclick=goLive;
+$('scrub').oninput=e=>{const n=+e.target.value;const ev=events.find(x=>x.seq===n);if(ev)pick(ev);else{live=false;viewSeq=n;box=null;$('live').classList.remove('live');$('pos').textContent=`scrub: #${n}`;load()}};
+$('frame').onchange=e=>{frame=+e.target.value;load()};
+$('zoom').oninput=e=>{zoom=+e.target.value;if(state)draw()};
+$('grid').onchange=e=>{grid=e.target.checked;if(state)draw()};
+// A script arrives as a burst of events; play them one by one so each stroke is visible.
+// Only drawing events wait; a long backlog shortens the wait so playback catches up within a few seconds.
+const queue=[];let playing=false;
+async function play(){
+  playing=true;
+  while(queue.length){
+    const e=queue.shift();await show(e);
+    const base=+$('speed').value;
+    if(base&&e.count&&queue.length)await new Promise(r=>setTimeout(r,Math.min(base,4000/queue.length)));
+  }
+  playing=false;
+}
+async function show(e){
+  addEvent(e);
+  if(!live)return;
+  const fresh=!known.has(e.agent);if(fresh)known.add(e.agent);
+  if(e.patch&&state&&!fresh){
+    applyPatch(e);
+    if(e.frame===frame)flashes.push({t:performance.now(),color:col(e.agent),px:e.pixels||[]});
+  }else await load();
+}
+(async()=>{
+  const r=await api('/api/events?tail='+TAIL);total=r.total;
+  r.events.forEach(e=>addEvent(e));firstSeq=r.events.length?r.events[0].seq:1;olderButton();
+  await load();
+  const es=new EventSource('/api/stream?since='+lastSeq);
+  es.onmessage=m=>{const e=JSON.parse(m.data);total=Math.max(total,e.seq);queue.push(e);if(!playing)play()};
+  overlay();
+})();
+</script></body></html>
