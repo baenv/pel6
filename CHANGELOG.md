@@ -3,6 +3,7 @@
 ## Unreleased
 
 Added
+- `install.sh` and a release workflow: a pushed `v*` tag publishes prebuilt binaries for Linux and macOS.
 - `pxd import PROJECT FILE.aseprite`: read an Aseprite sprite into a project as ordinary log events.
 - `pxd anim`: export the frames as a looping GIF or an animated PNG, whole picture or one tag.
 - `lock X Y W H` and `unlock`: reserve part of a shared layer for one agent.
