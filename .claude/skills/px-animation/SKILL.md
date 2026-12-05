@@ -12,4 +12,8 @@ Steps:
 6. Hair and cloth lag one frame behind the body and overshoot.
 7. To cut frames, drop in-betweens first and hold the remaining frames longer.
 8. Play the loop at real speed; delete pixels that flicker on and off.
+9. Idle: 1 px breath on head and shoulders (feet fixed) every 2.4 to 4 s; a blink of about 100 ms every 3 to 6 s.
+10. Give idle motions unrelated periods so their still moments never line up into a frozen sprite.
+11. Landing: squash 2 px, then 1 px, then stand; a tail or cape whips just after touchdown.
+12. Never blink a sprite out for invulnerability; swap to a ghost palette and keep outline and eye.
 pxd: frame dup, frame use, shift, layer use, tag, export

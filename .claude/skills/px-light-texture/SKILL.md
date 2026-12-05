@@ -12,4 +12,7 @@ Steps:
 6. Texture is clusters, not noise: balance busy areas with calm ones so the eye can rest.
 7. Dither only for large smooth gradients or retro looks; keep it out of small sprites.
 8. Check value alone: if the shading reads in gray, the colors will too.
+9. No pillow shading (dark rim, light center on every shape); bands follow the light, never the outline.
+10. Dark areas keep 2 to 3 tones so the form survives; one flat dark fill reads as a hole.
+11. Texture patches follow the structure (courses, planks, blocks); round blobs on a wall read as camouflage.
 pxd: ellipse fill, gradient ramp= dir=, dither, layer add shadow, replace

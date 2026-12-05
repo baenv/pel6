@@ -12,4 +12,7 @@ Steps:
 6. Share ramps across sprites so the whole set reads as one world.
 7. Variants and moods: recolor named colors (color NAME #hex) instead of redrawing.
 8. Test: neighbors in contact must differ in brightness, not only hue (lint LOW_CONTRAST).
+9. Start every ramp from the same dark ink so different materials sit in one picture.
+10. Move by whole ramp steps; never blend a half step between two colors.
+11. Vary a flat area in patches, not per pixel: about 30% one step lighter, 10% one step darker.
 pxd: color, palette, replace, lint --max-colors

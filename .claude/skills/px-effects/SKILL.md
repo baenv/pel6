@@ -12,4 +12,8 @@ Steps:
 6. Explosion: bright flash, expanding ring, smoke that slows and darkens, specks last.
 7. Dust: ground-colored puffs, fast out then slow, breaking into specks.
 8. Each effect on its own layer so it can be shifted and timed apart from the body.
+9. No boil: pixels at rest do not flicker; soft motion changes 6 to 12 times a second, not every frame.
+10. Sway under 1 px reads as static; move tips 1.5 to 3.5 px, in whole pixels.
+11. One wind for the scene: same direction and rhythm, each thing offset by its position, never all in unison.
+12. A one-time event (lights coming on) must not reset at the loop seam: play its reverse inside the loop.
 pxd: layer add fx, frame dup, shift wrap=true, ellipse fill, px, replace

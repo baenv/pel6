@@ -12,4 +12,7 @@ Steps:
 6. Items and food: 16 to 32 px, outline for pop, one bright highlight on shiny parts.
 7. Make variants by recolor (color NAME) or copy and small edits, not new drawings.
 8. Pickups: a slow 2 to 4 frame bob or glint so they read as interactive.
+9. Never show two equal silhouettes together: each copy changes height, lean and gaps; one may be dead or broken.
+10. Size props from the character's height H, not by eye: a door is about 1.3 H, a cup about 0.08 H.
+11. Props are 2 px thick or more, with a lit top edge and a contact shadow; 1 px outline props vanish.
 pxd: ellipse fill, line, fill, outline, replace, copy, paste, layer add shadow

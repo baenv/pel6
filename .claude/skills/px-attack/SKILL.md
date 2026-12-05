@@ -12,4 +12,7 @@ Steps:
 6. Timing by weight: light 50 to 100 ms per frame, heavy wind-up and recovery 200 ms or more.
 7. Hit reaction: a white or red flash frame plus 1 to 2 px knockback.
 8. Keep the hitbox consistent across all facings; check each direction side by side.
+9. A light strike is roughly 1 part wind-up, 2 parts active, 5 parts recovery; the slash trail lasts about 100 ms.
+10. Telegraph an enemy attack for 0.3 s or more, and lock its aim before the telegraph ends.
+11. Hit flash covers the interior only; outline and eye stay so the figure never disappears.
 pxd: frame dup, line, ellipse, px, layer add fx, tag attack

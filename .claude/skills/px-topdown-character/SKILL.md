@@ -12,4 +12,7 @@ Steps:
 6. Idle: 2 to 6 frames of small breathing with uneven timing.
 7. Add a small ground shadow ellipse on its own layer.
 8. Check all directions in a ring so head height and shoulders stay consistent.
+9. Front and back are real drawings, not the side view squeezed: front shows both eyes and legs, back no face.
+10. Mid stride, arms and legs show outside the body on at least one side; a limb inside the body vanishes.
+11. The sprite's average brightness differs clearly from the ground under it, or it reads as a stick drawing.
 pxd: layer add, mirror, copy, paste flip=x, frame dup, layer add shadow
