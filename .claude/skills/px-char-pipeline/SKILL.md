@@ -11,7 +11,7 @@ Phases, in order; each one ends at a gate:
 6. Style QA (px-char-qa); a failed check sends the work back to the phase that owns it.
 7. Directions; 8. animation (px-char-production). 9. Final QA and export (px-char-qa).
 Rules:
-- One phase at a time: show 1x and zoomed renders, a change summary and QA results, then wait for approval.
+- One phase at a time, trials and quick tests included: show 1x and zoomed renders, a change summary and QA results, then wait for approval.
 - If the owner waives the gates, QA is not waived: run every check and report each failure plainly.
 - Locked once approved: identity, silhouette, proportions, camera, pose, outfit design, weapon size, canvas.
 - A revision changes only the named region; if it conflicts with a lock, explain before changing anything.
