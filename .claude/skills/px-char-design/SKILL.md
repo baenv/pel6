@@ -1,19 +1,19 @@
 ---
 name: px-char-design
-description: Character stages 1 to 6, from brief to clean contour. Use with px-char-pipeline before any color.
+description: Character design and construction: shape language, silhouette identity, proportion lock, hair, face, outfit layers, weapon. Use before any rendering.
 ---
-# Character design stages
-1. Brief (text only): role, body type, age, key features, outfit layers and materials, weapon size/hand/grip,
-   camera, canvas, direction count, outline and palette style, animation list.
-2. Silhouette: one dark color, no face or clothes. Try several small variants, pick one. Check: class is
-   recognizable, weapon is apart from the body, hair/sleeves/robe do not merge, limbs are distinct.
-   A weak silhouette is redrawn, never rescued with color or VFX.
-3. Proportion: mark head top, neck, shoulder line, waist, hips, elbows, wrists, knees, feet, center of
-   gravity on a guide layer. Check: the grip lines up with wrist and shoulder; the pose balances.
-4. Blockout: one flat color per mass, big to small: head, hair, ponytail, torso, robes, sleeves, sash,
-   legs, boots, hands, weapon. Overlap for depth, keep negative spaces, no decoration.
-5. Pose and camera: decide face visibility, near shoulder, feet direction, weapon foreshortening.
-6. Contour: clean every edge into clusters with even stair steps; no stray pixels, no tangents between
-   hair, sleeves, weapon and body. Outline color follows the material (blue-black hair, warm brown skin,
-   deep blue navy cloth, cool gray ivory cloth, blue-gray metal), not pure black everywhere.
-pxd: layer add guide, rect fill, ellipse fill, line, outline, ascii, lint
+# Character design and construction
+Design (no rendering):
+1. Brief: role, faction, realm, personality, body class, outfit layers, materials, weapon, animations needed.
+2. Shape language: one dominant and one secondary shape from the art bible; every part echoes them.
+3. Identity: name 2-3 recognition features that survive as a black shape (hair mass, sleeve cut, weapon, crown).
+4. Silhouettes: 5 or more small one-color variants, compared at game size beside existing characters; pick one.
+5. Proportion lock: guide layer with head top, chin, shoulders, waist, hips, knees, feet, joints and center
+   of gravity; write the numbers into the brief. Locked from here on.
+6. Face: eye shape and size, brow, fringe cut, face ratio, expression, chosen for this character.
+7. Hair: main mass, 3-5 named locks, flow direction, ornaments, which parts move in animation.
+8. Weapon: length against body height, grip hand, angle; it must not hide in or touch the body outline.
+Construction (flat masses, one layer per part, big to small):
+9. Outfit as real layers: inner robe, outer robe, sleeves, sash, armor, accessories; overlaps show depth.
+10. Write the detail hierarchy (primary, secondary, tertiary) before any detail is drawn.
+Gates: silhouette approval, then proportion lock, then construction approval.

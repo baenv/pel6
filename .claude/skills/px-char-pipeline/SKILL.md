@@ -1,19 +1,19 @@
 ---
 name: px-char-pipeline
-description: Staged pipeline for a game character sprite with an approval gate after every stage. Use for any new character.
+description: Character pipeline v2 with an art bible, locks and QA gates. Use for any new game character.
 ---
-# Character pipeline
-Order: brief, silhouette, proportion, blockout, pose, contour (px-char-design); flat color, shading,
-materials, detail, VFX, polish (px-char-render); directions, animation, export (px-char-production).
+# Character pipeline v2
+Phases, in order; each one ends at a gate:
+1. Art direction and pixel bible, once per game, before any character (px-char-art-direction, px-char-pixel-bible).
+2. Character design: shape language, silhouette, proportion lock (px-char-design).
+3. Construction: masses for hair, face, body, outfit, weapon (px-char-design).
+4. Pixel rendering: contour, flat color, shading, materials; 5. detail and polish (px-char-render).
+6. Style QA (px-char-qa); a failed check sends the work back to the phase that owns it.
+7. Directions; 8. animation (px-char-production). 9. Final QA and export (px-char-qa).
 Rules:
-1. Do exactly one stage, then stop: show the render, a short change summary and the stage checks, and wait for approval.
-2. Never skip ahead; later detail must not hide a weak shape. Fix the earliest stage that is wrong.
-3. After approval these are locked: identity, proportions, head-to-body ratio, silhouette, camera, pose,
-   outfit design, weapon size, canvas size, pixel scale.
-4. A revision changes only the named feature or region; leave every other approved pixel alone.
-5. If a request conflicts with a locked element, explain the conflict before changing anything.
-6. Add nothing that was not asked for: no extra accessories, effects, gradients or antialiasing.
-7. Keep one frame per approved stage: `frame dup`, then work on the copy; earlier frames stay as the record.
-8. One layer per part (hairback, legs, body, arms, weapon, head, hairfront, vfx) from blockout on.
-9. Report the lint result of the stage frame honestly; state which frames were not checked.
-pxd: frame dup, render --frame N, lint --frame N, layer add, export
+- One phase at a time: show 1x and zoomed renders, a change summary and QA results, then wait for approval.
+- If the owner waives the gates, QA is not waived: run every check and report each failure plainly.
+- Locked once approved: identity, silhouette, proportions, camera, pose, outfit design, weapon size, canvas.
+- A revision changes only the named region; if it conflicts with a lock, explain before changing anything.
+- No style choice is made while drawing: when the bible has no answer, stop and extend the bible first.
+- Keep one frame per approved phase (`frame dup`) and one layer per part.

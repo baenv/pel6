@@ -1,19 +1,17 @@
 ---
 name: px-char-render
-description: Character stages 7 to 12, from flat color to final polish. Use with px-char-pipeline after the contour is approved.
+description: The rendering language per material (outline, hair, skin, cloth, metal, jade) and the render order. Use after construction is approved.
 ---
-# Character render stages
-7. Flat color: one base color per material; neighbours differ in hue or value. Check in grayscale and at 1x.
-   Write the palette down by name; do not add near-identical colors.
-8. Shading: pick one light direction for the whole sprite; add shadow clusters, then midtones only where
-   needed, then highlights on the important planes. Judge the whole figure, not one part.
-9. Materials: skin soft and low contrast; hair in big volume clusters with highlights along the flow;
-   cloth folds radiate from tension points (shoulder, elbow, wrist, sash, knee, hem); metal uses sharp
-   dark bands and sparse bright edges; gems get small bright facets.
-10. Detail: primary (hair shape, outfit shape, weapon) must read at game size; secondary (belt, sleeves,
-    ornaments) supports; tertiary (embroidery, seams) must not add noise. Eyes and face go here.
-11. VFX on their own layers, in order: lighting, aura shape, energy, particles, glow. The aura never hides
-    the face or the weapon outline; the brightest values stay on focal points.
-12. Polish: remove stray pixels and tangents, rebalance contrast, simplify busy clusters. Test at 1x, as a
-    thumbnail, on light, dark and busy backgrounds, in grayscale, and with VFX hidden.
-pxd: color, replace, fill, dither, layer add vfx, layer hide, render --zoom 1, lint
+# Rendering language
+Order: contour, flat color, shadow shapes, light shapes, material pass, detail, polish. One light for everything.
+- Contour: px-char-pixel-bible; the line is the darkest tone of the local ramp; lighten it on lit edges only if the bible says so.
+- Flat color: bible ramps only; neighbours differ in value (check in grayscale); a new color goes into the bible first.
+- Hair: 3-4 tones; shade the big volumes, then split locks; highlights are tapered shapes along the flow, broken where locks overlap.
+- Skin: 2-3 tones, soft; planes for brow, cheek, nose, jaw, neck shadow; no outline-dark pixels inside the face except eyes and mouth.
+- Cloth: folds start at tension points (shoulder, elbow, wrist, sash, knee, hem); shadows are wedge, Y and Z shapes;
+  every layer casts a shadow on the layer below it.
+- Metal: 4-5 tones in hard steps, a dark band beside the brightest edge, sparse glints, edges straight to the pixel.
+- Jade and gems: saturated mid tone, dark rim, one bright facet, one reflected light. Leather: dark, low contrast, thin edge light.
+- Detail by the written hierarchy: primary reads at 1x, secondary supports, tertiary only if it adds no noise.
+- Polish: remove tangents, strays and banding; rebalance contrast so face and weapon are the focal points.
+pxd: draw a shadow shape as a closed border, read the border with ascii, then `fill`; any gap floods the whole part.

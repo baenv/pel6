@@ -1,19 +1,19 @@
 ---
 name: px-char-production
-description: Character stages 13 to 15: directions, animation sets and export QA. Use with px-char-pipeline after the master sprite is approved.
+description: Directional sprites and animation sets for an approved master sprite, with consistency locks. Use after style QA passes.
 ---
-# Character production stages
-13. Directions (4 or 8: S, SE, E, NE, N, NW, W, SW): redraw what the angle changes (face and eye
-    visibility, hair and sleeve overlap, robe front or back, weapon foreshortening, feet, shadow).
-    Lock across views: height, bounding box, head size, hairstyle, outfit length, palette, weapon size,
-    pixel scale, pivot and ground contact.
-14. Animation, key poses before in-betweens. Typical counts: idle 4-8, walk 6-8, run 6-8, attack 4-8,
-    skill 6-12, hurt 2-4, death 6-10; timing matters more than count.
-    Walk: contact, down, passing, up, then the other side. Attack: anticipation, wind-up, strike,
-    follow-through, recovery. Keep proportions, grip, hair and cloth volume and the foot pivot stable;
-    no pixel flicker; VFX peaks on the hit frame.
-15. Export and QA: correct canvas and bounds, transparent background, one pixel scale, no blur, palette
-    documented, same pivot in every frame, views match, loops close, consistent file names, tested in
-    the game on real backgrounds.
-Suggested folders: design/, master/, directional/, animation/, layers/, qa/ (outside the repo).
+# Character production
+Directions (4 or 8: S, SE, E, NE, N, NW, W, SW):
+1. Redraw what the angle changes: face and eye visibility, hair and sleeve overlap, robe front or back,
+   weapon foreshortening, feet, shadow. Mirror only if the design is symmetric.
+2. Locked across views: height, bounding box, head size, hairstyle, outfit length, palette, weapon size, pivot.
+3. Check all views in a ring at 1x, then run px-char-qa.
+Animation (idle, walk, run, attack, skill, hurt, death):
+4. Key poses first, approved as silhouettes; in-betweens only after the keys pass.
+5. Move the center of gravity; a whole layer shifted by one pixel is a placeholder, not an idle.
+6. Redraw hair, sleeves and robe hem per frame so they trail the body by one or two frames.
+7. Walk: contact, down, passing, up, then the other side. Attack: anticipation, wind-up, strike,
+   follow-through, recovery; VFX peaks on the hit frame.
+8. Keep grip, proportions and volumes constant; compare each frame with the master for flicker.
+9. Typical counts: idle 4-8, walk and run 6-8, attack 4-8, skill 6-12, hurt 2-4, death 6-10.
 pxd: frame dup, tag, anim --tag, export --scale, paste flip=x
