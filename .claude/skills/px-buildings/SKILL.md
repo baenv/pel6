@@ -1,15 +1,14 @@
 ---
 name: px-buildings
-description: Buildings, castles and city blocks in any view. Use for houses, skylines and towns.
+description: Gothic spires, castles, houses, and skylines with surface gradation and window light spill. Use for architecture.
 ---
 # Buildings
-Steps:
-1. Block the roof silhouette first, then the wall mass under it.
-2. Footprint in whole tiles; roofs may rise past it, walls stay inside.
-3. Build one floor or wall module, then copy it up or across and vary a few.
-4. Windows and doors next, then shadows under eaves and in recesses.
-5. Outline with a darker version of the neighbor color, not black, to keep it soft.
-6. Skylines: lit face and shadow face contrast strongly; far buildings fade toward the sky color.
-7. Neon or night: drab base, color comes from signs and light spilling onto surfaces.
-8. Castles and towns: modular parts (towers, walls, gates) on one grid with palette variants.
-pxd: rect fill, copy, paste, outline, replace, gradient dir=up, layer add
+1. Block roof and spire silhouettes first, then wall mass and buttresses underneath.
+2. Footprint in whole tiles; roofs and spires may rise past it while walls stay grounded.
+3. Break flat wall slabs: apply vertical `gradient dir=up|down mask=opaque` and masonry stone clusters.
+4. Build one wall or arch module, `copy`/`paste` across, then vary height, weathering, or broken stones.
+5. Add windows, rose tracery, and recessed doors; deepen shadows under eaves, arches, and ledges.
+6. Spill warm window, torch, or lantern light onto surrounding frames, ledges, and nearby roofs (2-3 stepped tones).
+7. Rim moon/sun-facing edges (`stone_l`/`stone_hi`) with varied thickness (1-2 px lit, 0 px occluded); outline softly.
+8. Castles & skylines: strong contrast between lit and shadow faces; far towers fade toward atmospheric mist.
+pxd: rect fill, gradient dir=up|down mask=opaque, copy, paste, outline, replace, layer add

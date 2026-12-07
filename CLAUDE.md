@@ -45,8 +45,9 @@ Missing a shape (curve, polygon)? Build it from `line`, `fill`, `ellipse`, `copy
 
 ## Skills
 
+Start any new drawing with `px-brief-questions` (gate questions + suggested upgrades), then route scenes to `px-scene-pipeline` (+ `px-atmosphere-light`, `px-scene-qa`) and characters to `px-char-pipeline`.
 `.claude/skills/pxd-*`: how to use the tool (draw loop, layers, stamps, viewer, storage, animation, limits).
-`.claude/skills/px-*`: short drawing recipes by topic (fundamentals, characters, animation, tiles, props, effects).
+`.claude/skills/px-*`: short drawing recipes by topic (fundamentals, characters, scenes, lighting, tiles, props, effects).
 
 ## Learned rules
 

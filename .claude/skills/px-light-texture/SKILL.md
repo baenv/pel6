@@ -1,15 +1,15 @@
 ---
 name: px-light-texture
-description: Shade forms and add texture with one light source. Use after blocking flat shapes.
+description: Shade forms, break flat fills, and add light spill and texture with one key light. Use after blocking flat shapes.
 ---
 # Light texture
-Steps:
-1. Pick one light direction (usually top-left) and keep it for every sprite in the game.
-2. Shade in bands that follow the form: sphere as crescents, cylinder as vertical stripes, box as three flat faces.
-3. Uneven band widths look natural; equal-width rings look like a target.
-4. Add a thin reflected light on the shadow edge, from the ground or a nearby color.
-5. Cast shadows: short, one color, on their own layer; soft or hard to match the mood.
-6. Texture is clusters, not noise: balance busy areas with calm ones so the eye can rest.
-7. Dither only for large smooth gradients or retro looks; keep it out of small sprites.
-8. Check value alone: if the shading reads in gray, the colors will too.
-pxd: ellipse fill, gradient ramp= dir=, dither, layer add shadow, replace
+1. Pick one key light direction (usually top-left or celestial source) and keep it across every layer.
+2. Break every flat fill > 8 px with `gradient mask=opaque`, directional planes, and organic surface clusters.
+3. Shade in bands following form: sphere as crescents, cylinder as vertical stripes, box as three distinct value faces.
+4. Vary rim highlights (1-2 px facing light, 0 px in occluded crevices); avoid uniform 1 px borders everywhere.
+5. Add hue-shifted bridge tones and bounce/spill from nearby emitters (fire, windows, sky) onto shadow edges.
+6. Cast shadows on their own layer or grounded contact strip so objects anchor cleanly to surfaces.
+7. Dissolve fog and wide transitions using layered `dither` levels (4, 8, 12); keep stipple out of tiny sprites.
+8. Check value alone in grayscale: forms, silhouettes, and focal points must read without color.
+9. Pair with `px-atmosphere-light` for radial glow, bloom, and multi-emitter scenes.
+pxd: ellipse fill, gradient ramp= dir= mask=opaque, dither pattern=bayer|checker level=4|8|12, replace
